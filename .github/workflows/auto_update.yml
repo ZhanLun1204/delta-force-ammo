@@ -1,0 +1,31 @@
+name: Auto Sync Delta Force Ammo DB
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run ammo scraper
+        run: python update_ammo.py
+
+      - name: Commit and push if updated
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@github.com"
+          git add ammo_db.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update ammo_db.json" && git push)
