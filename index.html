@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DELTA FORCE // Garena台服 精密倒子彈終端</title>
+  <style>
+    :root {
+      --bg-dark: #090b10;
+      --bg-panel: #131722;
+      --bg-card: #1b2130;
+      --green: #00ff88;
+      --red: #ff3b5c;
+      --yellow: #ffb800;
+      --cyan: #00d2ff;
+      --purple: #b87cff;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a3447;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; }
+    body { background: var(--bg-dark); color: var(--text); padding: 24px; font-size: 16px; }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    /* Top Bar */
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+      padding-bottom: 18px; border-bottom: 2px solid var(--border); margin-bottom: 20px;
+    }
+    .logo h1 { font-size: 1.5rem; letter-spacing: 1px; color: #fff; }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem;
+      padding: 4px 10px; border-radius: 4px; margin-top: 4px; font-weight: bold;
+      background: rgba(0, 255, 136, 0.12); color: var(--green); border: 1px solid rgba(0, 255, 136, 0.3);
+    }
+
+    .top-stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .stat-pill {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 8px;
+    }
+    .stat-pill .lbl { font-size: 0.78rem; color: var(--muted); display: block; }
+    .stat-pill .val { font-size: 1.1rem; font-weight: bold; font-family: monospace; }
+
+    /* Navigation Tabs */
+    .tabs { display: flex; gap: 10px; margin-bottom: 22px; }
+    .tab-btn {
+      flex: 1; padding: 14px; background: var(--bg-panel); border: 1px solid var(--border);
+      color: var(--muted); font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--cyan); }
+    .tab-btn.active {
+      background: rgba(0, 210, 255, 0.12); border-color: var(--cyan); color: var(--cyan);
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.15);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Main Grid */
+    .calc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
+    @media (max-width: 780px) { .calc-layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 22px;
+    }
+    .card-title { font-size: 1.1rem; font-weight: bold; color: #fff; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    /* Inputs */
+    .input-group { margin-bottom: 14px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; background: var(--bg-dark); border: 1px solid var(--border);
+      color: #fff; padding: 10px 12px; border-radius: 6px; font-size: 1.05rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); }
+
+    /* Big Decision Banner */
+    .verdict-box {
+      padding: 15px; border-radius: 8px; text-align: center; font-size: 1.15rem;
+      font-weight: bold; margin-bottom: 16px; letter-spacing: 0.5px;
+    }
+    .v-buy { background: rgba(0, 255, 136, 0.15); color: var(--green); border: 1px solid var(--green); }
+    .v-wait { background: rgba(255, 184, 0, 0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+    .v-sell { background: rgba(255, 59, 92, 0.15); color: var(--red); border: 1px solid var(--red); }
+
+    /* Key Metrics Grid */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .metric-item {
+      background: var(--bg-card); padding: 13px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .metric-item .m-lbl { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .metric-item .m-val { font-size: 1.18rem; font-weight: bold; font-family: monospace; }
+
+    .timing-bar {
+      background: var(--bg-card); padding: 13px; border-radius: 8px;
+      border-left: 4px solid var(--cyan); font-size: 0.92rem; line-height: 1.6;
+    }
+
+    /* Buttons */
+    .btn-group { display: flex; gap: 10px; }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 6px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-green:hover { filter: brightness(1.1); }
+    .btn-cyan { background: var(--cyan); color: #000; }
+    .btn-cyan:hover { filter: brightness(1.1); }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; width: auto; }
+    .btn-yellow { background: var(--yellow); color: #000; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-ghost:hover { color: #fff; border-color: #fff; }
+    .btn-red { background: rgba(255, 59, 92, 0.2); color: var(--red); border: 1px solid var(--red); }
+
+    /* K-Line Chart Container */
+    .ohlc-hud {
+      display: flex; gap: 16px; background: var(--bg-card); padding: 10px 14px;
+      border-radius: 6px; margin-bottom: 12px; font-family: monospace; font-size: 0.9rem;
+      border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .chart-legend {
+      display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; align-items: center;
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+    .canvas-wrap {
+      position: relative; width: 100%; height: 320px; background: #0c0f17;
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: crosshair;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Filter Bar */
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-bar input { flex: 1; min-width: 200px; }
+    .filter-bar select { width: 160px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th { text-align: left; padding: 12px; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: normal; }
+    td { padding: 13px 12px; border-bottom: 1px solid var(--border); }
+    tr:hover { background: rgba(255,255,255,0.02); }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-cyan { color: var(--cyan); }
+    .c-purple { color: var(--purple); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <h1>DELTA FORCE // 精密倒子彈終端</h1>
+      <div class="sync-badge" id="sync-status">● 連線雲端彈藥庫中...</div>
+    </div>
+    <div class="top-stats">
+      <div class="stat-pill">
+        <span class="lbl">目前時段建議</span>
+        <span class="val" id="clock-status">載入中...</span>
+      </div>
+      <div class="stat-pill" style="border-color: var(--yellow);">
+        <span class="lbl">累計已實賺淨利</span>
+        <span class="val c-green" id="total-profit">+0 幣</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-calc', this)">📊 1. 買賣決策與精密 K 線</button>
+    <button class="tab-btn" onclick="switchTab('tab-inv', this)">📦 2. 我的囤貨庫存 (<span id="inv-count">0</span>)</button>
+    <button class="tab-btn" onclick="switchTab('tab-list', this)">📋 3. 全遊戲子彈基準表 (<span id="ammo-total-count">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: Calculator + Precision K-Line Chart -->
+  <div id="tab-calc" class="tab-content active">
+    <div class="calc-layout">
+      <!-- Left: Inputs -->
+      <div class="card">
+        <div class="card-title">
+          <span>選擇子彈並輸入目前價格</span>
+          <button class="btn btn-sm btn-ghost" onclick="saveBasePrice()">更新此彈基準價</button>
+        </div>
+
+        <div class="input-group">
+          <label>選擇子彈（已依口徑分類）</label>
+          <select id="ammo-select" onchange="onSelectAmmo()"></select>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label>目前交易行單價 (買入)</label>
+            <input type="number" id="cur-price" value="1600" oninput="calculate()">
+          </div>
+          <div class="input-group">
+            <label>預計買幾格 (1格=60發)</label>
+            <input type="number" id="buy-slots" value="50" oninput="calculate()">
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label>平時低點參考價</label>
+            <input type="number" id="low-price" value="1700" oninput="calculate()">
+          </div>
+          <div class="input-group">
+            <label>預計高點賣出價</label>
+            <input type="number" id="high-price" value="2600" oninput="calculate()">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>交易行手續費+保證金扣除比例 (%)</label>
+          <input type="number" id="fee-pct" value="12" oninput="calculate()">
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-cyan" onclick="recordCandlePrice()">📈 寫入精準 K 線報價</button>
+          <button class="btn btn-green" onclick="addInventory()">📥 買進加入庫存</button>
+        </div>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="card">
+        <div class="card-title"><span>分析結果</span></div>
+
+        <div id="verdict" class="verdict-box v-buy">✅ 推薦買入（低於平時低點）</div>
+
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="m-lbl">比平時低點貴/便宜</div>
+            <div class="m-val c-green" id="res-diff">便宜 100 幣</div>
+          </div>
+          <div class="metric-item">
+            <div class="m-lbl">預估實賺淨利 (扣稅後)</div>
+            <div class="m-val c-green" id="res-profit">+2,064,000 幣</div>
+          </div>
+          <div class="metric-item">
+            <div class="m-lbl">保本最低賣價</div>
+            <div class="m-val c-yellow" id="res-breakeven">1,819 幣/發</div>
+          </div>
+          <div class="metric-item">
+            <div class="m-lbl">總投入本金 (<span id="res-rounds">3,000</span>發)</div>
+            <div class="m-val" id="res-cost">4,800,000 幣</div>
+          </div>
+        </div>
+
+        <div class="timing-bar" id="timing-advice">
+          載入時段分析中...
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width Precision K-Line Chart -->
+    <div class="card">
+      <div class="card-title">
+        <span>📈 精準紅綠 K 線圖（<span id="chart-ammo-title" class="c-cyan">5.8×42mm</span>）</span>
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#ff3b5c;"></i>紅K(漲)</span>
+          <span><i class="legend-dot" style="background:#00ff88;"></i>綠K(跌)</span>
+          <span style="color:#ffb800;">— MA5均線</span>
+          <button class="btn btn-sm btn-ghost" onclick="resetCurrentCandles()">清空重建 K 線</button>
+        </div>
+      </div>
+
+      <!-- OHLC Live HUD -->
+      <div class="ohlc-hud" id="ohlc-hud">
+        <span>時段：<strong class="c-cyan">--</strong></span>
+        <span>開盤：<strong>--</strong></span>
+        <span>最高：<strong class="c-red">--</strong></span>
+        <span>最低：<strong class="c-green">--</strong></span>
+        <span>收盤：<strong>--</strong></span>
+        <span>漲跌：<strong>--</strong></span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="kline-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Inventory -->
+  <div id="tab-inv" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>已囤貨庫存（輸入實際賣價，點擊售出自動累計淨賺）</span>
+        <button class="btn btn-sm btn-ghost" onclick="resetTotalProfit()">歸零總獲利</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>子彈名稱</th>
+              <th>格數</th>
+              <th>買入價</th>
+              <th>保本價</th>
+              <th>你的賣出價</th>
+              <th>實賺淨利</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Full Ammo Database -->
+  <div id="tab-list" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>全遊戲可交易子彈完整列表（開啟網頁自動同步最新彈種）</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-green" onclick="syncRemoteAmmo(true)">🔄 立即雲端同步</button>
+          <button class="btn btn-sm btn-ghost" onclick="resetAmmoDefaults()">重置基準價</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="search-ammo" placeholder="🔍 輸入子彈口徑或型號搜尋 (例: 5.8、M855A1、PBP)..." oninput="renderAmmoTable()">
+        <select id="filter-tier" onchange="renderAmmoTable()">
+          <option value="ALL">全部階級</option>
+          <option value="4級紫彈">4級紫彈 (主力推薦)</option>
+          <option value="3級藍彈">3級藍彈 (小資首選)</option>
+          <option value="5級金彈">5級金彈 (高價差)</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>口徑分類</th>
+              <th>階級</th>
+              <th>子彈型號</th>
+              <th>平時低點</th>
+              <th>平時高點</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="ammo-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LOCAL_DB_VERSION = "2026.12.S12.LOCAL";
+  const GH_HOST = "raw" + "." + "githubusercontent" + "." + "com";
+  const REMOTE_DB_URL = "https://" + GH_HOST + "/ZhanLun1204/delta-force-ammo/main/ammo_db.json";
+
+  const officialAmmoDatabase = [
+    { id: "58_4", caliber: "5.8×42mm", tier: "4級紫彈", name: "5.8×42mm DBP10 / DBP10+P", low: 1700, high: 2600 },
+    { id: "58_3", caliber: "5.8×42mm", tier: "3級藍彈", name: "5.8×42mm DBP87", low: 520, high: 880 },
+    { id: "58_5", caliber: "5.8×42mm", tier: "5級金彈", name: "5.8×42mm DVC12 / DVC12+P", low: 3800, high: 4900 },
+
+    { id: "556_4", caliber: "5.56×45mm", tier: "4級紫彈", name: "5.56×45mm M855A1 / APC", low: 1600, high: 2450 },
+    { id: "556_3", caliber: "5.56×45mm", tier: "3級藍彈", name: "5.56×45mm M855", low: 500, high: 850 },
+    { id: "556_5", caliber: "5.56×45mm", tier: "5級金彈", name: "5.56×45mm M995", low: 4200, high: 5300 },
+
+    { id: "76251_4", caliber: "7.62×51mm", tier: "4級紫彈", name: "7.62×51mm M80", low: 1850, high: 2800 },
+    { id: "76251_3", caliber: "7.62×51mm", tier: "3級藍彈", name: "7.62×51mm BPZ", low: 580, high: 950 },
+    { id: "76251_5", caliber: "7.62×51mm", tier: "5級金彈", name: "7.62×51mm M62", low: 4800, high: 6000 },
+
+    { id: "76239_4", caliber: "7.62×39mm", tier: "4級紫彈", name: "7.62×39mm BP", low: 1650, high: 2500 },
+    { id: "76239_3", caliber: "7.62×39mm", tier: "3級藍彈", name: "7.62×39mm PS", low: 480, high: 820 },
+    { id: "76239_5", caliber: "7.62×39mm", tier: "5級金彈", name: "7.62×39mm AP", low: 4100, high: 5200 },
+
+    { id: "545_4", caliber: "5.45×39mm", tier: "4級紫彈", name: "5.45×39mm BT", low: 1500, high: 2300 },
+    { id: "545_3", caliber: "5.45×39mm", tier: "3級藍彈", name: "5.45×39mm PS", low: 450, high: 780 },
+    { id: "545_5", caliber: "5.45×39mm", tier: "5級金彈", name: "5.45×39mm BS", low: 3900, high: 4900 },
+
+    { id: "300_4", caliber: ".300 BLK", tier: "4級紫彈", name: ".300 BLK 穿甲彈", low: 1750, high: 2650 },
+    { id: "300_3", caliber: ".300 BLK", tier: "3級藍彈", name: ".300 BLK 亞音速彈", low: 520, high: 860 },
+    { id: "300_5", caliber: ".300 BLK", tier: "5級金彈", name: ".300 BLK 高穿彈", low: 4200, high: 5300 },
+
+    { id: "68_4", caliber: "6.8×51mm", tier: "4級紫彈", name: "6.8×51mm FMJ", low: 1800, high: 2700 },
+    { id: "68_3", caliber: "6.8×51mm", tier: "3級藍彈", name: "6.8×51mm PLY-I", low: 550, high: 900 },
+    { id: "68_5", caliber: "6.8×51mm", tier: "5級金彈", name: "6.8×51mm Hybrid 混合彈", low: 4600, high: 5800 },
+
+    { id: "939_4", caliber: "9×39mm", tier: "4級紫彈", name: "9×39mm SP6", low: 1550, high: 2350 },
+    { id: "939_3", caliber: "9×39mm", tier: "3級藍彈", name: "9×39mm SP5", low: 480, high: 800 },
+    { id: "939_5", caliber: "9×39mm", tier: "5級金彈", name: "9×39mm BP", low: 3800, high: 4800 },
+
+    { id: "919_4", caliber: "9×19mm", tier: "4級紫彈", name: "9×19mm PBP", low: 1350, high: 2100 },
+    { id: "919_3", caliber: "9×19mm", tier: "3級藍彈", name: "9×19mm AP6.3", low: 420, high: 720 },
+
+    { id: "45_4", caliber: ".45 ACP", tier: "4級紫彈", name: ".45 ACP AP", low: 1300, high: 2050 },
+    { id: "45_3", caliber: ".45 ACP", tier: "3級藍彈", name: ".45 ACP FMJ", low: 400, high: 680 },
+
+    { id: "46_4", caliber: "4.6×30mm", tier: "4級紫彈", name: "4.6×30mm FMJ SX", low: 1450, high: 2200 },
+    { id: "46_3", caliber: "4.6×30mm", tier: "3級藍彈", name: "4.6×30mm Subsonic", low: 450, high: 750 },
+    { id: "46_5", caliber: "4.6×30mm", tier: "5級金彈", name: "4.6×30mm AP SX", low: 3700, high: 4700 },
+
+    { id: "57_4", caliber: "5.7×28mm", tier: "4級紫彈", name: "5.7×28mm SS193", low: 1450, high: 2200 },
+    { id: "57_3", caliber: "5.7×28mm", tier: "3級藍彈", name: "5.7×28mm L191", low: 450, high: 750 },
+    { id: "57_5", caliber: "5.7×28mm", tier: "5級金彈", name: "5.7×28mm SS190", low: 3700, high: 4700 },
+
+    { id: "76254_4", caliber: "7.62×54mmR", tier: "4級紫彈", name: "7.62×54mmR LPS", low: 1750, high: 2600 },
+    { id: "76254_5", caliber: "7.62×54mmR", tier: "5級金彈", name: "7.62×54mmR BT", low: 4500, high: 5600 },
+
+    { id: "127_4", caliber: "12.7×55mm", tier: "4級紫彈", name: "12.7×55mm PD12 雙頭彈", low: 2400, high: 3500 },
+    { id: "127_5", caliber: "12.7×55mm", tier: "5級金彈", name: "12.7×55mm PS12B", low: 4800, high: 6000 },
+
+    { id: "12g_4", caliber: "12 Gauge", tier: "4級紫彈", name: "12 Gauge AP-20 獨頭彈", low: 1600, high: 2400 },
+    { id: "12g_3", caliber: "12 Gauge", tier: "3級藍彈", name: "12 Gauge 箭形彈 / 鹿彈", low: 500, high: 850 },
+    { id: "357_4", caliber: ".357 / .50 AE", tier: "4級紫彈", name: ".357 / .50 AE 手槍穿甲彈", low: 1200, high: 1900 }
+  ];
+
+  let ammos = [];
+  let inv = JSON.parse(localStorage.getItem('df_clean_inv')) || [];
+  let totalProfit = Number(localStorage.getItem('df_clean_profit')) || 0;
+  let candleHistoryMap = JSON.parse(localStorage.getItem('df_kline_ohlc_v3')) || {};
+  let hoverCandleIndex = -1;
+  let chartLayoutCache = null;
+
+  function loadAndMergeDatabase(sourceList, versionTag = LOCAL_DB_VERSION) {
+    const savedMap = JSON.parse(localStorage.getItem('df_ammo_price_map')) || {};
+    const prevSelectedId = ammos[document.getElementById('ammo-select')?.value]?.id;
+
+    ammos = sourceList.map(item => {
+      if (savedMap[item.id]) {
+        return { ...item, low: savedMap[item.id].low, high: savedMap[item.id].high };
+      }
+      return { ...item };
+    });
+
+    localStorage.setItem('df_cached_ammo_db', JSON.stringify(sourceList));
+    document.getElementById('ammo-total-count').textContent = ammos.length;
+    document.getElementById('sync-status').textContent = `● 彈藥庫即時同步完成（版本：${versionTag} | 共 ${ammos.length} 種）`;
+
+    renderSelect(prevSelectedId);
+    renderAmmoTable();
+  }
+
+  async function syncRemoteAmmo(isManual = false) {
+    if (!REMOTE_DB_URL) return;
+    try {
+      const res = await fetch(REMOTE_DB_URL + '?nocache=' + Date.now());
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : data.ammos;
+      const ver = data.version || 'CLOUD-LIVE';
+      if (Array.isArray(list) && list.length > 0) {
+        loadAndMergeDatabase(list, ver);
+        onSelectAmmo();
+        if (isManual) alert(`雲端熱更新成功！已載入最新 ${list.length} 種子彈（版本：${ver}）。`);
+      }
+    } catch (e) {
+      if (isManual) alert('雲端連線失敗，請確認網路狀態或倉庫公開設定，目前已載入本機最新完整彈藥庫。');
+    }
+  }
+
+  function init() {
+    const cached = JSON.parse(localStorage.getItem('df_cached_ammo_db'));
+    const initialSource = (cached && cached.length >= officialAmmoDatabase.length) ? cached : officialAmmoDatabase;
+    loadAndMergeDatabase(initialSource, LOCAL_DB_VERSION);
+
+    renderInvTable();
+    renderTopProfit();
+    onSelectAmmo();
+    updateTimeStatus();
+    setInterval(updateTimeStatus, 10000);
+
+    // 開啟網頁自動連線 GitHub 同步最新子彈庫
+    syncRemoteAmmo(false);
+
+    const canvas = document.getElementById('kline-canvas');
+    canvas.addEventListener('mousemove', handleChartHover);
+    canvas.addEventListener('mouseleave', () => {
+      hoverCandleIndex = -1;
+      drawKLineChart();
+    });
+    window.addEventListener('resize', drawKLineChart);
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab-calc') setTimeout(drawKLineChart, 30);
+  }
+
+  function renderSelect(keepId = null) {
+    const sel = document.getElementById('ammo-select');
+    const groups = {};
+    ammos.forEach((a, index) => {
+      if (!groups[a.caliber]) groups[a.caliber] = [];
+      groups[a.caliber].push({ ...a, index });
+    });
+
+    sel.innerHTML = Object.keys(groups).map(cal => `
+      <optgroup label="── 口徑：${cal} ──">
+        ${groups[cal].map(item => `<option value="${item.index}" ${item.id === keepId ? 'selected' : ''}>[${item.tier}] ${item.name}</option>`).join('')}
+      </optgroup>
+    `).join('');
+  }
+
+  function onSelectAmmo() {
+    const idx = document.getElementById('ammo-select').value || 0;
+    const item = ammos[idx];
+    if (!item) return;
+    document.getElementById('low-price').value = item.low;
+    document.getElementById('high-price').value = item.high;
+    document.getElementById('cur-price').value = Math.round(item.low * 0.95);
+    document.getElementById('chart-ammo-title').textContent = item.name;
+    hoverCandleIndex = -1;
+    calculate();
+  }
+
+  function saveBasePrice() {
+    const idx = document.getElementById('ammo-select').value;
+    const item = ammos[idx];
+    item.low = Number(document.getElementById('low-price').value);
+    item.high = Number(document.getElementById('high-price').value);
+
+    const savedMap = JSON.parse(localStorage.getItem('df_ammo_price_map')) || {};
+    savedMap[item.id] = { low: item.low, high: item.high };
+    localStorage.setItem('df_ammo_price_map', JSON.stringify(savedMap));
+
+    renderAmmoTable();
+    drawKLineChart();
+    alert(`已儲存更新「${item.name}」的基準高低價！`);
+  }
+
+  function calculate() {
+    const cur = Number(document.getElementById('cur-price').value) || 0;
+    const slots = Number(document.getElementById('buy-slots').value) || 1;
+    const low = Number(document.getElementById('low-price').value) || 1;
+    const high = Number(document.getElementById('high-price').value) || 1;
+    const fee = (Number(document.getElementById('fee-pct').value) || 0) / 100;
+
+    const rounds = slots * 60;
+    const cost = cur * rounds;
+    const breakeven = fee < 1 ? Math.ceil(cur / (1 - fee)) : cur;
+    const profit = Math.round((high * (1 - fee) - cur) * rounds);
+
+    const diff = cur - low;
+    const pct = ((diff / low) * 100).toFixed(1);
+    const diffEl = document.getElementById('res-diff');
+    if (diff < 0) {
+      diffEl.textContent = `便宜 ${Math.abs(diff)} 幣 (${pct}%)`;
+      diffEl.className = 'm-val c-green';
+    } else if (diff === 0) {
+      diffEl.textContent = `持平低點 (0%)`;
+      diffEl.className = 'm-val c-yellow';
+    } else {
+      diffEl.textContent = `貴 ${diff} 幣 (+${pct}%)`;
+      diffEl.className = 'm-val c-red';
+    }
+
+    const profEl = document.getElementById('res-profit');
+    profEl.textContent = `${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 幣`;
+    profEl.className = profit > 0 ? 'm-val c-green' : 'm-val c-red';
+
+    document.getElementById('res-breakeven').textContent = `${breakeven.toLocaleString()} 幣/發`;
+    document.getElementById('res-rounds').textContent = rounds.toLocaleString();
+    document.getElementById('res-cost').textContent = `${cost.toLocaleString()} 幣`;
+
+    const verdict = document.getElementById('verdict');
+    const mid = low + (high - low) * 0.45;
+    if (cur <= low * 1.03 && profit > 0) {
+      verdict.className = 'verdict-box v-buy';
+      verdict.textContent = '✅ 推薦買入（處於低價區間）';
+    } else if (cur >= high * 0.95) {
+      verdict.className = 'verdict-box v-sell';
+      verdict.textContent = '🔥 推薦賣出（已達高點價格）';
+    } else if (cur <= mid && profit > 0) {
+      verdict.className = 'verdict-box v-wait';
+      verdict.textContent = '⚖️ 價格普通（可小量買入或觀望）';
+    } else {
+      verdict.className = 'verdict-box v-sell';
+      verdict.textContent = '⛔ 不推薦買入（價格太貴易虧損）';
+    }
+
+    drawKLineChart();
+  }
+
+  /* Precision OHLC K-Line Engine */
+  function getCandlesForCurrentAmmo() {
+    const idx = document.getElementById('ammo-select').value || 0;
+    const item = ammos[idx];
+    if (!item) return [];
+
+    if (!candleHistoryMap[item.id] || candleHistoryMap[item.id].length === 0) {
+      const l = item.low;
+      const h = item.high;
+      const mid = Math.round((l + h) / 2);
+      const step = Math.round((h - l) * 0.18);
+      candleHistoryMap[item.id] = [
+        { bucket: 'BASE-1', time: '04:00', o: l + step, c: l, h: l + step, l: Math.round(l * 0.96), isBase: true },
+        { bucket: 'BASE-2', time: '08:00', o: l, c: l + Math.round(step * 0.8), h: l + step, l: l, isBase: true },
+        { bucket: 'BASE-3', time: '12:00', o: l + Math.round(step * 0.8), c: mid, h: mid + 30, l: l + Math.round(step * 0.7), isBase: true },
+        { bucket: 'BASE-4', time: '16:00', o: mid, c: mid - Math.round(step * 0.4), h: mid + 20, l: mid - Math.round(step * 0.6), isBase: true },
+        { bucket: 'BASE-5', time: '19:00', o: mid - Math.round(step * 0.4), c: h - step, h: h - Math.round(step * 0.5), l: mid - Math.round(step * 0.5), isBase: true },
+        { bucket: 'BASE-6', time: '22:00', o: h - step, c: h, h: Math.round(h * 1.02), l: h - step, isBase: true }
+      ];
+    }
+    return candleHistoryMap[item.id];
+  }
+
+  function recordCandlePrice() {
+    const idx = document.getElementById('ammo-select').value || 0;
+    const item = ammos[idx];
+    const cur = Number(document.getElementById('cur-price').value);
+    if (!cur || cur <= 0) return alert('請輸入有效的單價');
+
+    let candles = getCandlesForCurrentAmmo();
+    const now = new Date();
+    const dateKey = `${now.getMonth() + 1}/${now.getDate()}`;
+    const hourStr = `${String(now.getHours()).padStart(2, '0')}:00`;
+    const bucketId = `${dateKey}-${hourStr}`;
+
+    const lastCandle = candles[candles.length - 1];
+
+    if (lastCandle && lastCandle.bucket === bucketId) {
+      lastCandle.c = cur;
+      lastCandle.h = Math.max(lastCandle.h, cur);
+      lastCandle.l = Math.min(lastCandle.l, cur);
+    } else {
+      const openPrice = lastCandle ? lastCandle.c : cur;
+      candles.push({
+        bucket: bucketId,
+        time: `${dateKey} ${hourStr}`,
+        o: openPrice,
+        c: cur,
+        h: Math.max(openPrice, cur),
+        l: Math.min(openPrice, cur),
+        isBase: false
+      });
+    }
+
+    if (candles.length > 24) candles.shift();
+    candleHistoryMap[item.id] = candles;
+    localStorage.setItem('df_kline_ohlc_v3', JSON.stringify(candleHistoryMap));
+    drawKLineChart();
+  }
+
+  function resetCurrentCandles() {
+    const idx = document.getElementById('ammo-select').value || 0;
+    const item = ammos[idx];
+    if (confirm(`確定要清空「${item.name}」的 K 線紀錄並從目前價格重新開始記錄嗎？`)) {
+      const cur = Number(document.getElementById('cur-price').value) || item.low;
+      const now = new Date();
+      const dateKey = `${now.getMonth() + 1}/${now.getDate()}`;
+      const hourStr = `${String(now.getHours()).padStart(2, '0')}:00`;
+      candleHistoryMap[item.id] = [{
+        bucket: `${dateKey}-${hourStr}`,
+        time: `${dateKey} ${hourStr}`,
+        o: cur, c: cur, h: cur, l: cur, isBase: false
+      }];
+      localStorage.setItem('df_kline_ohlc_v3', JSON.stringify(candleHistoryMap));
+      drawKLineChart();
+    }
+  }
+
+  function updateOHLCHud(c) {
+    if (!c) return;
+    const diff = c.c - c.o;
+    const pct = c.o > 0 ? ((diff / c.o) * 100).toFixed(2) : '0.00';
+    const cls = diff >= 0 ? 'c-red' : 'c-green';
+    const sign = diff >= 0 ? '+' : '';
+    document.getElementById('ohlc-hud').innerHTML = `
+      <span>時段：<strong class="c-cyan">${c.time}</strong></span>
+      <span>開盤：<strong>${c.o.toLocaleString()}</strong></span>
+      <span>最高：<strong class="c-red">${c.h.toLocaleString()}</strong></span>
+      <span>最低：<strong class="c-green">${c.l.toLocaleString()}</strong></span>
+      <span>收盤：<strong class="${cls}">${c.c.toLocaleString()}</strong></span>
+      <span>漲跌：<strong class="${cls}">${sign}${diff} (${sign}${pct}%)</strong></span>
+    `;
+  }
+
+  function handleChartHover(e) {
+    if (!chartLayoutCache) return;
+    const rect = e.target.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const { padLeft, slotW, totalCount } = chartLayoutCache;
+    const idx = Math.floor((mouseX - padLeft) / slotW);
+    if (idx >= 0 && idx < totalCount) {
+      if (hoverCandleIndex !== idx) {
+        hoverCandleIndex = idx;
+        drawKLineChart();
+      }
+    }
+  }
+
+  function drawKLineChart() {
+    const canvas = document.getElementById('kline-canvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    const padLeft = 18;
+    const padRight = 76;
+    const padTop = 24;
+    const padBottom = 30;
+    const plotW = w - padLeft - padRight;
+    const plotH = h - padTop - padBottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const baseCandles = getCandlesForCurrentAmmo();
+    const curPrice = Number(document.getElementById('cur-price').value) || baseCandles[baseCandles.length - 1].c;
+    const lowRef = Number(document.getElementById('low-price').value) || 0;
+    const highRef = Number(document.getElementById('high-price').value) || 0;
+
+    const lastC = baseCandles[baseCandles.length - 1].c;
+    const previewCandle = {
+      time: '目前試算',
+      o: lastC,
+      c: curPrice,
+      h: Math.max(lastC, curPrice),
+      l: Math.min(lastC, curPrice),
+      isPreview: true
+    };
+    const candles = [...baseCandles, previewCandle];
+
+    const activeIndex = (hoverCandleIndex >= 0 && hoverCandleIndex < candles.length) ? hoverCandleIndex : candles.length - 1;
+    updateOHLCHud(candles[activeIndex]);
+
+    let allPrices = [lowRef, highRef, curPrice];
+    candles.forEach(c => { allPrices.push(c.h, c.l); });
+    allPrices = allPrices.filter(v => v > 0);
+    let minP = Math.min(...allPrices);
+    let maxP = Math.max(...allPrices);
+    const margin = (maxP - minP) * 0.14 || 80;
+    minP = Math.max(0, minP - margin);
+    maxP = maxP + margin;
+
+    const getY = (price) => padTop + plotH - ((price - minP) / (maxP - minP)) * plotH;
+
+    ctx.strokeStyle = '#1e2636';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#64748b';
+    ctx.font = '12px monospace';
+    ctx.textAlign = 'left';
+
+    for (let i = 0; i <= 4; i++) {
+      const pVal = minP + ((maxP - minP) / 4) * i;
+      const y = getY(pVal);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(w - padRight, y);
+      ctx.stroke();
+      ctx.fillText(Math.round(pVal).toLocaleString(), w - padRight + 8, y + 4);
+    }
+
+    const drawRefLine = (price, color, label) => {
+      if (!price || price < minP || price > maxP) return;
+      const y = getY(price);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(w - padRight, y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = color;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`${label} ${price}`, padLeft + 6, y - 5);
+    };
+
+    drawRefLine(highRef, '#ff3b5c', '目標高點');
+    drawRefLine(lowRef, '#00ff88', '基準低點');
+
+    const slotW = plotW / candles.length;
+    const bodyW = Math.min(28, Math.max(10, slotW * 0.55));
+    chartLayoutCache = { padLeft, slotW, totalCount: candles.length };
+
+    candles.forEach((c, idx) => {
+      const cx = padLeft + slotW * idx + slotW / 2;
+      const isUp = c.c >= c.o;
+      const color = isUp ? '#ff3b5c' : '#00ff88';
+
+      const yOpen = getY(c.o);
+      const yClose = getY(c.c);
+      const yHigh = getY(c.h);
+      const yLow = getY(c.l);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, yHigh);
+      ctx.lineTo(cx, yLow);
+      ctx.stroke();
+
+      const topY = Math.min(yOpen, yClose);
+      const barH = Math.max(3, Math.abs(yClose - yOpen));
+      ctx.fillStyle = c.isPreview ? (isUp ? 'rgba(255,59,92,0.5)' : 'rgba(0,255,136,0.5)') : color;
+      ctx.fillRect(cx - bodyW / 2, topY, bodyW, barH);
+      if (c.isPreview) {
+        ctx.strokeStyle = '#00d2ff';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - bodyW / 2, topY, bodyW, barH);
+      }
+
+      if (candles.length <= 10 || idx % 2 === 0 || idx === candles.length - 1) {
+        ctx.fillStyle = c.isPreview ? '#00d2ff' : '#94a3b8';
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'center';
+        const shortTime = c.time.includes(' ') ? c.time.split(' ')[1] : c.time;
+        ctx.fillText(shortTime, cx, h - 8);
+      }
+    });
+
+    ctx.strokeStyle = '#ffb800';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    let maStarted = false;
+    candles.forEach((c, idx) => {
+      const start = Math.max(0, idx - 4);
+      const slice = candles.slice(start, idx + 1);
+      const avg = slice.reduce((acc, item) => acc + item.c, 0) / slice.length;
+      const cx = padLeft + slotW * idx + slotW / 2;
+      const cy = getY(avg);
+      if (!maStarted) { ctx.moveTo(cx, cy); maStarted = true; }
+      else { ctx.lineTo(cx, cy); }
+    });
+    ctx.stroke();
+
+    if (hoverCandleIndex >= 0 && hoverCandleIndex < candles.length) {
+      const hc = candles[hoverCandleIndex];
+      const hx = padLeft + slotW * hoverCandleIndex + slotW / 2;
+      const hy = getY(hc.c);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, padTop);
+      ctx.lineTo(hx, h - padBottom);
+      ctx.moveTo(padLeft, hy);
+      ctx.lineTo(w - padRight, hy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const curY = getY(curPrice);
+    ctx.fillStyle = '#00d2ff';
+    ctx.fillRect(w - padRight + 4, curY - 10, 68, 20);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(curPrice.toLocaleString(), w - padRight + 38, curY + 4);
+  }
+
+  /* Inventory */
+  function addInventory() {
+    const idx = document.getElementById('ammo-select').value;
+    const buyPrice = Number(document.getElementById('cur-price').value);
+    const sellPrice = Number(document.getElementById('high-price').value);
+    const slots = Number(document.getElementById('buy-slots').value);
+    const feePct = Number(document.getElementById('fee-pct').value) || 12;
+
+    if (!buyPrice || slots <= 0) return alert('請輸入正確的買入單價與格數');
+
+    inv.unshift({
+      id: Date.now(),
+      name: ammos[idx].name,
+      slots,
+      rounds: slots * 60,
+      buyPrice,
+      sellPrice,
+      feePct
+    });
+    saveInv();
+    renderInvTable();
+    alert(`已將 ${slots} 格「${ammos[idx].name}」加入庫存記帳！`);
+  }
+
+  function updateInvSell(id, val) {
+    const item = inv.find(x => x.id === id);
+    if (item) {
+      item.sellPrice = Number(val) || 0;
+      saveInv();
+      renderInvTable();
+    }
+  }
+
+  function sellInv(id) {
+    const idx = inv.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const item = inv[idx];
+    const profit = Math.round((item.sellPrice * (1 - item.feePct / 100) - item.buyPrice) * item.rounds);
+    totalProfit += profit;
+    localStorage.setItem('df_clean_profit', totalProfit);
+    inv.splice(idx, 1);
+    saveInv();
+    renderInvTable();
+    renderTopProfit();
+  }
+
+  function delInv(id) {
+    if (confirm('確定刪除此筆紀錄？（不計入獲利）')) {
+      inv = inv.filter(x => x.id !== id);
+      saveInv();
+      renderInvTable();
+    }
+  }
+
+  function saveInv() {
+    localStorage.setItem('df_clean_inv', JSON.stringify(inv));
+  }
+
+  function renderInvTable() {
+    document.getElementById('inv-count').textContent = inv.length;
+    const tbody = document.getElementById('inv-tbody');
+    if (inv.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:30px;">目前沒有庫存紀錄，請在第一頁買入後點擊「買進加入庫存」。</td></tr>';
+      return;
+    }
+    tbody.innerHTML = inv.map(item => {
+      const be = Math.ceil(item.buyPrice / (1 - item.feePct / 100));
+      const profit = Math.round((item.sellPrice * (1 - item.feePct / 100) - item.buyPrice) * item.rounds);
+      const cls = profit >= 0 ? 'c-green' : 'c-red';
+      return `
+        <tr>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.slots} 格</td>
+          <td>${item.buyPrice.toLocaleString()}</td>
+          <td class="c-yellow">${be.toLocaleString()}</td>
+          <td><input type="number" style="width:95px; padding:6px;" value="${item.sellPrice}" onchange="updateInvSell(${item.id}, this.value)"></td>
+          <td class="${cls}" style="font-weight:bold;">${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 幣</td>
+          <td>
+            <button class="btn btn-sm btn-yellow" onclick="sellInv(${item.id})">售出結算</button>
+            <button class="btn btn-sm btn-red" onclick="delInv(${item.id})">刪除</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderTopProfit() {
+    const el = document.getElementById('total-profit');
+    el.textContent = `${totalProfit >= 0 ? '+' : ''}${totalProfit.toLocaleString()} 幣`;
+    el.className = totalProfit >= 0 ? 'val c-green' : 'val c-red';
+  }
+
+  function resetTotalProfit() {
+    if (confirm('確定要將累計實賺淨利歸零嗎？')) {
+      totalProfit = 0;
+      localStorage.setItem('df_clean_profit', 0);
+      renderTopProfit();
+    }
+  }
+
+  /* Full Ammo Table */
+  function renderAmmoTable() {
+    const kw = document.getElementById('search-ammo').value.trim().toLowerCase();
+    const tierFilter = document.getElementById('filter-tier').value;
+
+    const filtered = ammos.map((a, i) => ({ ...a, origIndex: i })).filter(a => {
+      const matchTier = (tierFilter === 'ALL' || a.tier === tierFilter);
+      const matchKw = (!kw || a.name.toLowerCase().includes(kw) || a.caliber.toLowerCase().includes(kw));
+      return matchTier && matchKw;
+    });
+
+    document.getElementById('ammo-tbody').innerHTML = filtered.map(a => {
+      const tierColor = a.tier.includes('4') ? 'c-purple' : (a.tier.includes('5') ? 'c-yellow' : 'c-cyan');
+      return `
+        <tr>
+          <td style="color:var(--muted); font-family:monospace;">${a.caliber}</td>
+          <td><span class="${tierColor}" style="font-weight:bold;">${a.tier}</span></td>
+          <td><strong>${a.name}</strong></td>
+          <td class="c-green">${a.low.toLocaleString()}</td>
+          <td class="c-red">${a.high.toLocaleString()}</td>
+          <td>
+            <button class="btn btn-sm btn-green" onclick="pickAmmo(${a.origIndex})">帶入計算</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function pickAmmo(i) {
+    document.getElementById('ammo-select').value = i;
+    onSelectAmmo();
+    switchTab('tab-calc', document.querySelectorAll('.tab-btn')[0]);
+  }
+
+  function resetAmmoDefaults() {
+    if (confirm('確定要將所有子彈的高低基準價恢復為預設值嗎？')) {
+      localStorage.removeItem('df_ammo_price_map');
+      loadAndMergeDatabase(officialAmmoDatabase, LOCAL_DB_VERSION);
+      onSelectAmmo();
+    }
+  }
+
+  /* Time Advice */
+  function updateTimeStatus() {
+    const now = new Date();
+    const h = now.getHours();
+    const d = now.getDay();
+    const isWeekend = (d === 0 || d === 5 || d === 6);
+    const statusEl = document.getElementById('clock-status');
+    const adviceEl = document.getElementById('timing-advice');
+
+    if (h >= 19 && h <= 23) {
+      statusEl.innerHTML = '<span class="c-red">晚間高價期（適合賣出）</span>';
+      adviceEl.innerHTML = '⏰ <strong>何時賣出：現在就是最佳賣出時機！</strong>（19:00–24:00 台服在線巔峰，需求最大，建議把囤貨上架賣出）。';
+    } else if (h >= 2 && h <= 8) {
+      statusEl.innerHTML = '<span class="c-green">凌晨低價期（適合掃貨）</span>';
+      adviceEl.innerHTML = '⏰ <strong>何時賣出：現在適合低價買進</strong>，建議留到 <strong>今晚 20:00–23:00</strong> 或 <strong>週五～週日</strong> 再高價賣出。';
+    } else if (isWeekend) {
+      statusEl.innerHTML = '<span class="c-yellow">週末高需求期（適合賣出）</span>';
+      adviceEl.innerHTML = '⏰ <strong>何時賣出：週末全天需求高</strong>，手上有貨建議趁高點出清；不建議假日追高，等週一白天再買。';
+    } else {
+      statusEl.innerHTML = '<span class="c-cyan">平日盤整期（觀察撿漏）</span>';
+      adviceEl.innerHTML = '⏰ <strong>何時賣出：平日白天價格平穩</strong>，遇到低於基準價可慢慢囤貨，最佳賣出時間為 <strong>今晚 20:00–23:00</strong> 或 <strong>週末</strong>。';
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
